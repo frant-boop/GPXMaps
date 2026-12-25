@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="RidgeLine" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Catbells &amp; Derwentwater Loop</name>
+    <desc>Classic Lake District ridge walk ascending Catbells via the north spine, descending through Hause Gate, and returning along the western shoreline of Derwentwater.</desc>
+    <time>2026-09-12T08:30:00Z</time>
+  </metadata>
+  <wpt lat="54.58195" lon="-3.16420">
+    <ele>95</ele>
+    <name>Hawes End Trailhead</name>
+    <desc>Start/finish near Hawes End jetty. Public footpath signposted to Catbells.</desc>
+    <sym>Trailhead</sym>
+  </wpt>
+  <wpt lat="54.57670" lon="-3.16845">
+    <ele>245</ele>
+    <name>Skelgill Bank</name>
+    <desc>Short rocky scramble section with clear views north toward Skiddaw.</desc>
+    <sym>Information</sym>
+  </wpt>
+  <wpt lat="54.56880" lon="-3.16885">
+    <ele>451</ele>
+    <name>Catbells Summit</name>
+    <desc>451 m (1,480 ft). Panoramic ridge summit over Derwentwater and Newlands Valley.</desc>
+    <sym>Summit</sym>
+  </wpt>
+  <wpt lat="54.56210" lon="-3.16990">
+    <ele>332</ele>
+    <name>Hause Gate</name>
+    <desc>Windy col junction. Turn east (left) down the zig-zag path toward Manesty.</desc>
+    <sym>Information</sym>
+  </wpt>
+  <wpt lat="54.56465" lon="-3.15670">
+    <ele>79</ele>
+    <name>Manesty Stream</name>
+    <desc>Small beck crossing — filter water if needed, do not drink untreated.</desc>
+    <sym>Water</sym>
+  </wpt>
+  <wpt lat="54.57460" lon="-3.15650">
+    <ele>77</ele>
+    <name>Brandelhow Bay</name>
+    <desc>Sheltered lakeside picnic bench and launch jetty by Derwentwater.</desc>
+    <sym>Camp</sym>
+  </wpt>
+  <trk>
+    <name>Catbells &amp; Derwentwater Loop</name>
+    <type>Hiking</type>
+    <trkseg>
+      <trkpt lat="54.58195" lon="-3.16420"><ele>95</ele></trkpt>
+      <trkpt lat="54.58115" lon="-3.16525"><ele>108</ele></trkpt>
+      <trkpt lat="54.58025" lon="-3.16610"><ele>132</ele></trkpt>
+      <trkpt lat="54.57940" lon="-3.16695"><ele>158</ele></trkpt>
+      <trkpt lat="54.57845" lon="-3.16780"><ele>190</ele></trkpt>
+      <trkpt lat="54.57755" lon="-3.16830"><ele>218</ele></trkpt>
+      <trkpt lat="54.57670" lon="-3.16845"><ele>245</ele></trkpt>
+      <trkpt lat="54.57580" lon="-3.16830"><ele>279</ele></trkpt>
+      <trkpt lat="54.57485" lon="-3.16805"><ele>306</ele></trkpt>
+      <trkpt lat="54.57380" lon="-3.16810"><ele>334</ele></trkpt>
+      <trkpt lat="54.57275" lon="-3.16835"><ele>352</ele></trkpt>
+      <trkpt lat="54.57180" lon="-3.16865"><ele>374</ele></trkpt>
+      <trkpt lat="54.57090" lon="-3.16895"><ele>402</ele></trkpt>
+      <trkpt lat="54.56995" lon="-3.16910"><ele>429</ele></trkpt>
+      <trkpt lat="54.56880" lon="-3.16885"><ele>451</ele></trkpt>
+      <trkpt lat="54.56775" lon="-3.16855"><ele>438</ele></trkpt>
+      <trkpt lat="54.56665" lon="-3.16850"><ele>417</ele></trkpt>
+      <trkpt lat="54.56555" lon="-3.16875"><ele>392</ele></trkpt>
+      <trkpt lat="54.56440" lon="-3.16920"><ele>368</ele></trkpt>
+      <trkpt lat="54.56325" lon="-3.16965"><ele>346</ele></trkpt>
+      <trkpt lat="54.56210" lon="-3.16990"><ele>332</ele></trkpt>
+      <trkpt lat="54.56185" lon="-3.16815"><ele>295</ele></trkpt>
+      <trkpt lat="54.56170" lon="-3.16625"><ele>252</ele></trkpt>
+      <trkpt lat="54.56195" lon="-3.16435"><ele>209</ele></trkpt>
+      <trkpt lat="54.56245" lon="-3.16240"><ele>168</ele></trkpt>
+      <trkpt lat="54.56305" lon="-3.16045"><ele>131</ele></trkpt>
+      <trkpt lat="54.56380" lon="-3.15855"><ele>99</ele></trkpt>
+      <trkpt lat="54.56465" lon="-3.15670"><ele>79</ele></trkpt>
+      <trkpt lat="54.56590" lon="-3.15580"><ele>76</ele></trkpt>
+      <trkpt lat="54.56725" lon="-3.15555"><ele>76</ele></trkpt>
+      <trkpt lat="54.56870" lon="-3.15575"><ele>75</ele></trkpt>
+      <trkpt lat="54.57015" lon="-3.15620"><ele>76</ele></trkpt>
+      <trkpt lat="54.57165" lon="-3.15655"><ele>78</ele></trkpt>
+      <trkpt lat="54.57315" lon="-3.15670"><ele>77</ele></trkpt>
+      <trkpt lat="54.57460" lon="-3.15650"><ele>77</ele></trkpt>
+      <trkpt lat="54.57610" lon="-3.15700"><ele>80</ele></trkpt>
+      <trkpt lat="54.57750" lon="-3.15775"><ele>84</ele></trkpt>
+      <trkpt lat="54.57875" lon="-3.15895"><ele>87</ele></trkpt>
+      <trkpt lat="54.57985" lon="-3.16035"><ele>89</ele></trkpt>
+      <trkpt lat="54.58080" lon="-3.16185"><ele>91</ele></trkpt>
+      <trkpt lat="54.58150" lon="-3.16310"><ele>93</ele></trkpt>
+      <trkpt lat="54.58195" lon="-3.16420"><ele>95</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

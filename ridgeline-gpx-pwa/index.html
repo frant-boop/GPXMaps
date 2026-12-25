@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>RidgeLine — Offline GPX Trail Maps</title>
+  <meta name="description" content="Load GPX hiking and trail running routes, cache topographic map tiles for offline use, and navigate in airplane mode with live GPS." />
+  <meta name="theme-color" content="#1B4332" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="RidgeLine" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-root" id="appRoot">
+    <!-- Full-bleed interactive map canvas -->
+    <main class="map-stage" aria-label="Interactive topographic trail map">
+      <canvas id="mapCanvas"></canvas>
+    </main>
+
+    <!-- Floating Top Bar -->
+    <header class="top-bar">
+      <button class="icon-btn" id="openDrawerBtn" type="button" aria-label="Open routes menu" title="Routes & Import GPX">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h10"/>
+        </svg>
+      </button>
+
+      <button class="route-pill" id="routePillBtn" type="button" aria-label="Show route details">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="route-pill-text">
+          <span class="route-pill-title" id="topRouteName">Catbells &amp; Derwentwater Loop</span>
+          <span class="route-pill-sub" id="topStatusText">Online · OpenTopoMap</span>
+        </span>
+      </button>
+
+      <button class="icon-btn" id="quickOfflineBtn" type="button" aria-label="Offline map download" title="Save map offline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12m0 0-4-4m4 4 4-4"/>
+          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Toggle night mode" title="Toggle day/night theme">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Live Status Chips -->
+    <div class="map-meta" id="mapMeta">
+      <div class="chip offline-alert hidden" id="offlineChip">Offline Mode · Using cached data</div>
+      <div class="chip hidden" id="uncachedChip">Some map tiles not cached yet</div>
+      <div class="chip gps-live hidden" id="gpsChip">GPS ±—m</div>
+    </div>
+
+    <!-- Right-Side Map Controls -->
+    <aside class="map-controls" aria-label="Map controls">
+      <button class="icon-btn" id="gpsBtn" type="button" aria-label="Start live GPS tracking" title="Live GPS location (works in airplane mode)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="12" cy="12" r="8" stroke-dasharray="2 2" opacity="0.5"/>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="fitRouteBtn" type="button" aria-label="Fit route to screen" title="Fit GPX route">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+        </svg>
+      </button>
+
+      <div class="control-group">
+        <button class="icon-btn" id="zoomInBtn" type="button" aria-label="Zoom in" title="Zoom in">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="icon-btn" id="zoomOutBtn" type="button" aria-label="Zoom out" title="Zoom out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
+      </div>
+
+      <button class="icon-btn" id="wakeLockBtn" type="button" aria-label="Keep screen awake" title="Keep screen awake on trail">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+      </button>
+    </aside>
+
+    <!-- Map Attribution -->
+    <div class="map-attrib" id="mapAttrib">© OpenTopoMap (CC-BY-SA) · © OSM</div>
+
+    <!-- Waypoint Detail Popover -->
+    <div class="wpt-card hidden" id="wptCard" role="dialog" aria-label="Waypoint details">
+      <div>
+        <h3 class="wpt-card-title" id="wptCardTitle"></h3>
+        <div class="wpt-card-meta" id="wptCardMeta"></div>
+        <p class="wpt-card-desc" id="wptCardDesc"></p>
+      </div>
+      <button class="wpt-close" id="wptCardClose" type="button" aria-label="Close waypoint details">✕</button>
+    </div>
+
+    <!-- Bottom Sheet / Docked Inspector -->
+    <section class="sheet" id="sheet" aria-label="Route stats and offline tools">
+      <div class="sheet-handle-area" id="sheetHandleArea">
+        <div class="sheet-grabber"></div>
+        <div class="sheet-summary">
+          <div class="kpi">
+            <span class="kpi-label">Distance</span>
+            <span class="kpi-value" id="kpiDist">—</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Climb</span>
+            <span class="kpi-value accent" id="kpiClimb">—</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Est. Time</span>
+            <span class="kpi-value" id="kpiTime">—</span>
+          </div>
+          <button class="kpi-toggle" id="sheetToggleBtn" type="button">
+            <span id="sheetToggleLabel">Details</span>
+            <svg id="sheetChevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="sheet-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="profile" role="tab" type="button">Profile</button>
+        <button class="tab-btn" data-tab="waypoints" role="tab" type="button">Waypoints</button>
+        <button class="tab-btn" data-tab="offline" role="tab" type="button">Offline</button>
+        <button class="tab-btn" data-tab="guide" role="tab" type="button">Phone Setup</button>
+      </nav>
+
+      <div class="sheet-body">
+        <!-- TAB: Profile -->
+        <div class="tab-panel active" id="tab-profile">
+          <div class="chart-wrap">
+            <canvas id="eleCanvas"></canvas>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-box-label">High Point</div>
+              <div class="stat-box-val" id="statHigh">—</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-label">Descent</div>
+              <div class="stat-box-val" id="statDescent">—</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-label">Max Grade</div>
+              <div class="stat-box-val" id="statGrade">—</div>
+            </div>
+          </div>
+          <p class="route-desc" id="routeDesc"></p>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" id="goOfflineTabBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              Cache Map Offline
+            </button>
+            <button class="btn btn-sm" id="exportGpxBtn" type="button">Export GPX</button>
+            <button class="btn btn-sm" id="exportKmlBtn" type="button">Export KML</button>
+            <button class="btn btn-sm" id="unitsToggleBtn" type="button">Units: Metric</button>
+          </div>
+        </div>
+
+        <!-- TAB: Waypoints -->
+        <div class="tab-panel" id="tab-waypoints">
+          <div class="list" id="waypointList"></div>
+        </div>
+
+        <!-- TAB: Offline Map Caching -->
+        <div class="tab-panel" id="tab-offline">
+          <span class="section-label">Topographic Base Layer</span>
+          <div class="layer-grid" id="layerGrid"></div>
+
+          <div class="field hidden" id="customUrlWrap">
+            <label class="section-label" for="customTileUrl">Custom XYZ Tile URL Template</label>
+            <input class="input" id="customTileUrl" type="url" placeholder="https://api.maptiler.com/maps/outdoor-v2/256/{z}/{x}/{y}.png?key=YOUR_KEY" />
+          </div>
+
+          <div class="field-row">
+            <div>
+              <label class="section-label" for="bufferSelect">Trail Corridor Buffer</label>
+              <select class="select" id="bufferSelect">
+                <option value="0.5">0.5 km (Tight)</option>
+                <option value="1.5" selected>1.5 km (Standard)</option>
+                <option value="3">3.0 km (Wide area)</option>
+              </select>
+            </div>
+            <div>
+              <label class="section-label" for="maxZoomSelect">Offline Detail Level</label>
+              <select class="select" id="maxZoomSelect">
+                <option value="13">Light (Z11–13)</option>
+                <option value="14" selected>Standard (Z11–14)</option>
+                <option value="15">Detailed (Z11–15)</option>
+                <option value="16">Max Topo (Z11–16)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="estimate-box">
+            <span>Corridor pack for active route</span>
+            <strong id="tileEstimateText">— tiles (~— MB)</strong>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="downloadTilesBtn" type="button" style="flex:1;">
+              Download Offline Map
+            </button>
+            <button class="btn btn-danger hidden" id="cancelDownloadBtn" type="button">Cancel</button>
+          </div>
+
+          <div class="progress-wrap hidden" id="downloadProgress">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-text">
+              <span id="progressCount">0 / 0 tiles</span>
+              <span id="progressBytes">0 KB</span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="switch-row">
+            <div>
+              <strong>Simulate Offline Mode</strong>
+              <span>Block network requests to test cached route &amp; tiles</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="simulateOfflineToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="switch-row">
+            <div>
+              <strong>Show Cached Region Outlines</strong>
+              <span>Highlight downloaded map boxes on screen</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="showOutlineToggle" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="divider"></div>
+
+          <span class="section-label">Saved Offline Packs</span>
+          <div id="storageSummaryText" style="font-size:11.5px;color:var(--ink-secondary);margin-bottom:8px;font-family:var(--font-mono);">Checking cache…</div>
+          <div class="list" id="regionList"></div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn btn-danger btn-sm" id="clearAllTilesBtn" type="button">Clear All Cached Tiles</button>
+          </div>
+        </div>
+
+        <!-- TAB: Phone Setup & Guide -->
+        <div class="tab-panel" id="tab-guide">
+          <div class="note-box">
+            <strong>Works in airplane mode:</strong> Phone GPS chips receive satellite signals without cell data or Wi-Fi. Once your GPX route and corridor tiles are cached here, RidgeLine stays loaded offline.
+          </div>
+          <span class="section-label">Install to Phone Home Screen</span>
+          <ol class="guide-steps">
+            <li><strong>Host on HTTPS</strong> (free via GitHub Pages, Netlify, or Cloudflare Pages) — browsers require HTTPS for Service Workers, offline caching, and GPS.</li>
+            <li><strong>iPhone (Safari):</strong> Tap <em>Share</em> → <em>Add to Home Screen</em>. Open RidgeLine from the Home Screen icon before heading out.</li>
+            <li><strong>Android (Chrome):</strong> Tap <em>⋮</em> → <em>Install app</em> / <em>Add to Home screen</em>. You can also open <code>.gpx</code> files directly via the app handler.</li>
+            <li><strong>Before losing signal:</strong> Import your <code>.gpx</code>, open the <em>Offline</em> tab, tap <em>Download Offline Map</em>, then toggle <em>Simulate Offline Mode</em> to confirm tiles stay visible.</li>
+          </ol>
+          <div class="divider"></div>
+          <span class="section-label">Tile Etiquette &amp; Longer Trips</span>
+          <p class="route-desc">
+            Volunteer servers (OpenTopoMap / OpenStreetMap) rate-limit heavy bulk downloads. RidgeLine downloads a compact <strong>corridor only</strong> along your trail with gentle throttling. For multi-day trips, plug in your own API key (MapTiler, Thunderforest, Stadia) under <em>Custom Tile URL</em> — or tap <em>Export GPX / KML</em> to load the route straight into <strong>Organic Maps</strong> or <strong>OsmAnd</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide-Over Routes Drawer -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <aside class="drawer" id="routesDrawer" aria-label="Saved GPX routes">
+      <div class="drawer-header">
+        <div class="brand">
+          <img src="./icons/icon-192.png" alt="RidgeLine icon" />
+          <div>
+            <h1>RidgeLine</h1>
+            <small>Offline GPX Trail Maps</small>
+          </div>
+        </div>
+        <button class="icon-btn" id="closeDrawerBtn" type="button" aria-label="Close routes menu">✕</button>
+      </div>
+
+      <input type="file" id="gpxFileInput" accept=".gpx,application/gpx+xml,text/xml" multiple hidden />
+      <div class="btn-row">
+        <button class="btn btn-primary" id="importGpxBtn" type="button" style="flex:1;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          Import GPX File
+        </button>
+        <button class="btn btn-sm" id="loadSampleBtn" type="button" title="Reload sample Lake District route">Sample</button>
+      </div>
+
+      <div class="drawer-scroll">
+        <span class="section-label">Saved on This Device</span>
+        <div id="routeList"></div>
+      </div>
+
+      <div style="font-size:11px;color:var(--ink-muted);padding-top:10px;border-top:1px solid var(--border);line-height:1.4;">
+        Tip: Drag &amp; drop any <code>.gpx</code> file anywhere onto the map. All tracks stay privately in your browser's IndexedDB.
+      </div>
+    </aside>
+
+    <!-- Drag-and-drop overlay -->
+    <div class="drop-overlay" id="dropOverlay">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+      </svg>
+      <strong style="font-size:19px;">Drop GPX file to load offline</strong>
+      <span style="opacity:0.85;font-size:13px;">Stored privately on your device</span>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
