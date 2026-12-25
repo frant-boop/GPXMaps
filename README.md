@@ -1,4 +1,4 @@
-# RidgeLine — Offline GPX Trail Maps (PWA)
+# RidgeLine - Offline GPX Trail Maps (PWA)
 
 A zero-dependency, offline-first Progressive Web App for loading `.gpx` hiking, trail-running, and backcountry routes, caching topographic map tiles for offline use, and navigating with live GPS in airplane mode.
 
